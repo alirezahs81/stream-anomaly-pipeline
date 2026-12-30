@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import typer
 from rich.console import Console
@@ -33,7 +33,7 @@ def demo(
                     entity_id=entity,
                     event_type="transaction",
                     value=value,
-                    timestamp=datetime.now(timezone.utc),
+                    timestamp=datetime.now(UTC),
                 )
                 pipe.ingest(evt)
         else:
@@ -41,7 +41,7 @@ def demo(
                 entity_id=entity,
                 event_type="transaction",
                 value=random.uniform(8, 12),
-                timestamp=datetime.now(timezone.utc),
+                timestamp=datetime.now(UTC),
             )
             pipe.ingest(evt)
         time.sleep(0.01)
