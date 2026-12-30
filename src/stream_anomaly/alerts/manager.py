@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from stream_anomaly.core.bus import InMemoryBus
 from stream_anomaly.core.models import Alert, Detection, Severity
@@ -19,7 +19,7 @@ class AlertManager:
             return None
         key = (detection.entity_id, detection.detector)
         now = detection.timestamp if detection.timestamp.tzinfo else detection.timestamp.replace(
-            tzinfo=timezone.utc
+            tzinfo=UTC
         )
         last = self._last_alert.get(key)
         if last and now - last < self.cooldown:

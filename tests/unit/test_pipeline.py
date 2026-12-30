@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from stream_anomaly.core.models import StreamEvent
 from stream_anomaly.core.pipeline import AnomalyPipeline
@@ -7,7 +7,7 @@ from stream_anomaly.features.windows import SlidingWindowAggregator
 
 def test_window_features_mean():
     agg = SlidingWindowAggregator(window_seconds=60)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     for v in [10.0, 12.0, 14.0]:
         fv = agg.update(
             StreamEvent(entity_id="e1", value=v, timestamp=now, event_type="metric")
@@ -18,7 +18,7 @@ def test_window_features_mean():
 
 def test_pipeline_detects_rate_spike():
     pipe = AnomalyPipeline(window_seconds=10, z_threshold=10.0, max_rate=2.0, alert_cooldown=0)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     for i in range(30):
         pipe.ingest(
             StreamEvent(entity_id="u1", value=1.0, timestamp=now, event_type="click")
@@ -31,7 +31,7 @@ def test_pipeline_detects_rate_spike():
 
 def test_zscore_warms_up_without_false_alarm():
     pipe = AnomalyPipeline(window_seconds=60, z_threshold=3.0, max_rate=100.0, alert_cooldown=0)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     for v in [10, 10.1, 9.9, 10.2]:
         dets = pipe.ingest(
             StreamEvent(entity_id="u2", value=float(v), timestamp=now, event_type="metric")

@@ -4,8 +4,7 @@ from __future__ import annotations
 
 import math
 from collections import deque
-from datetime import datetime, timezone
-from typing import Deque
+from datetime import UTC, datetime
 
 from stream_anomaly.core.models import FeatureVector, StreamEvent
 
@@ -13,10 +12,10 @@ from stream_anomaly.core.models import FeatureVector, StreamEvent
 class SlidingWindowAggregator:
     def __init__(self, window_seconds: int = 60) -> None:
         self.window_seconds = window_seconds
-        self._buffers: dict[str, Deque[tuple[datetime, float]]] = {}
+        self._buffers: dict[str, deque[tuple[datetime, float]]] = {}
 
     def _now(self) -> datetime:
-        return datetime.now(timezone.utc)
+        return datetime.now(UTC)
 
     def _prune(self, entity_id: str, now: datetime) -> None:
         buf = self._buffers.setdefault(entity_id, deque())
@@ -25,7 +24,7 @@ class SlidingWindowAggregator:
             buf.popleft()
 
     def update(self, event: StreamEvent) -> FeatureVector:
-        now = event.timestamp if event.timestamp.tzinfo else event.timestamp.replace(tzinfo=timezone.utc)
+        now = event.timestamp if event.timestamp.tzinfo else event.timestamp.replace(tzinfo=UTC)
         value = float(event.value) if event.value is not None else 0.0
         self._prune(event.entity_id, now)
         self._buffers[event.entity_id].append((now, value))
